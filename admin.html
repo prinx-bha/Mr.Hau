@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders (demo) | Mr.Hau Care</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--bg2:#121214;--card:#17171a;--text:#f4efe6;--mut:#a39d90;--gold:#d4a94c;--gold2:#f1d58a;--red:#e3262e;--line:#2a2a2e;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:720px;margin:auto;padding:0 18px}
+.demo{background:var(--gold);color:#111;text-align:center;font-size:13px;font-weight:700;padding:7px 12px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0 14px}
+.logo{font-family:'Playfair Display',serif;font-weight:900;font-size:22px}.logo b{color:var(--red)}.logo span{color:var(--gold)}
+header small{color:var(--mut);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.st p{color:var(--mut);font-size:13px}
+.st b{display:block;font-family:'Playfair Display',serif;font-size:28px;color:var(--gold2);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:8px 16px;border-radius:50px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;border-color:transparent;font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 18px;margin-bottom:40px}
+.row{border-top:1px solid var(--line);padding:14px 0}
+.row:first-child{border-top:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.top p{margin:0}
+.nm{font-weight:500;font-size:16px}
+.id{color:var(--mut);font-size:13px}
+.amt{font-weight:700;font-size:16px;text-align:right;margin-bottom:4px}
+.bd{font-size:12px;padding:3px 11px;border-radius:50px;font-weight:700;display:inline-block}
+.paid{background:rgba(80,200,120,.16);color:#7be0a0}
+.pending{background:rgba(239,159,39,.18);color:#f5c26b}
+.shipped{background:rgba(90,160,255,.18);color:#8bbcff}
+.det{background:var(--bg2);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.det div.k{color:var(--mut);font-size:12px;margin-top:8px}
+.det div.k:first-child{margin-top:0}
+.btn{margin-top:14px;padding:11px 20px;border:0;border-radius:50px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font:700 14px Inter,sans-serif;cursor:pointer}
+.warn{color:#f5c26b;font-size:13px;margin-top:12px}
+.note{color:var(--mut);font-size:13px;text-align:center;padding-bottom:40px}
+</style>
+</head>
+<body>
+<div class="demo">DEMO PAGE with sample data. The real panel will have a password login.</div>
+<div class="wrap">
+<header><div><div class="logo"><b>Mr.</b>Hau <span>Admin</span></div><small>Orders</small></div><small>Sample data</small></header>
+<div class="stats">
+<div class="st"><p>Orders today</p><b id="s1">0</b></div>
+<div class="st"><p>Sales received</p><b id="s2">0</b></div>
+<div class="st"><p>To ship</p><b id="s3">0</b></div>
+<div class="st"><p>Payment pending</p><b id="s4">0</b></div>
+</div>
+<div class="chips" id="chips"></div>
+<div class="box" id="list"></div>
+<p class="note">Tap an order to see its details. Try "Mark as shipped".</p>
+</div>
+<script>
+var D=[
+{id:"MH-48213",n:"Rohit Sharma",a:490,s:"paid",it:"Advance Shampoo x1",ad:"Model Town, Rewari",ph:"98xxxxxx10",p:"pay_Qx41a9"},
+{id:"MH-48212",n:"Priya Yadav",a:2210,s:"paid",it:"Growth Oil x1, Greying Protector x1",ad:"Gandhi Chowk, Rewari",ph:"97xxxxxx22",p:"pay_Qx3fk2"},
+{id:"MH-48211",n:"Amit Kumar",a:390,s:"pending",it:"Natural Hair Serum x1",ad:"Sector 3, Rewari",ph:"99xxxxxx05",p:"not paid yet"},
+{id:"MH-48210",n:"Neha Singh",a:1140,s:"shipped",it:"Growth Oil x1",ad:"Dharuhera, Haryana",ph:"70xxxxxx81",p:"pay_Qx2zr8"},
+{id:"MH-48209",n:"Sunil Yadav",a:810,s:"paid",it:"Advance Shampoo x1, Serum x1",ad:"Bawal Road, Rewari",ph:"88xxxxxx47",p:"pay_Qx1m6c"}];
+var f="all",open="";
+var L={paid:"Paid",pending:"Pending",shipped:"Shipped"};
+function $(i){return document.getElementById(i)}
+function rs(n){return "\u20B9"+Math.round(n).toLocaleString("en-IN")}
+function draw(){
+ var rec=0,ship=0,pend=0;
+ D.forEach(function(o){if(o.s!=="pending")rec+=o.a;if(o.s==="paid")ship++;if(o.s==="pending")pend++});
+ $("s1").textContent=D.length;$("s2").textContent=rs(rec);$("s3").textContent=ship;$("s4").textContent=pend;
+ var ch="";["all","paid","pending","shipped"].forEach(function(k){ch+='<button class="chip'+(f===k?' on':'')+'" data-f="'+k+'">'+(k==="all"?"All":L[k])+'</button>'});
+ $("chips").innerHTML=ch;
+ var h="";
+ D.filter(function(o){return f==="all"||o.s===f}).forEach(function(o){
+  h+='<div class="row"><div class="top" data-o="'+o.id+'"><div><p class="nm">'+o.n+'</p><p class="id">'+o.id+'</p></div><div><p class="amt">'+rs(o.a)+'</p><span class="bd '+o.s+'">'+L[o.s]+'</span></div></div>';
+  if(open===o.id){
+   h+='<div class="det"><div class="k">Items</div><div>'+o.it+'</div><div class="k">Delivery address</div><div>'+o.ad+'</div><div class="k">Phone</div><div>'+o.ph+'</div><div class="k">Payment ID</div><div>'+o.p+'</div>';
+   if(o.s==="paid")h+='<button class="btn" data-ship="'+o.id+'">Mark as shipped</button>';
+   if(o.s==="pending")h+='<p class="warn">Waiting for payment. Do not ship yet.</p>';
+   if(o.s==="shipped")h+='<p class="warn" style="color:var(--mut)">Shipped. Nothing more to do.</p>';
+   h+='</div>'}
+  h+='</div>'});
+ $("list").innerHTML=h||'<p style="color:var(--mut);padding:16px 0">No orders here.</p>';
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-f],[data-o],[data-ship]");if(!t)return;
+ if(t.dataset.f){f=t.dataset.f;open=""}
+ else if(t.dataset.ship){D.forEach(function(o){if(o.id===t.dataset.ship)o.s="shipped"})}
+ else if(t.dataset.o){open=open===t.dataset.o?"":t.dataset.o}
+ draw()});
+draw();
+</script>
+</body>
+</html>
